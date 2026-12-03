@@ -178,7 +178,11 @@ class Columns(DatabaseInspection):
         # [{"name": "column_a", "type": "INT"}
         #  {"name": "column_b", "type": "FLOAT"}]
         if not schema and "." in name:
-            schema, name = name.split(".")
+            if inspector.dialect.name == "bigquery":
+                # BigQuery's schema argument accepts a project-qualified dataset.
+                schema, name = name.rsplit(".", 1)
+            else:
+                schema, name = name.split(".")
         columns = inspector.get_columns(name, schema) or []
 
         self._table = PrettyTable()

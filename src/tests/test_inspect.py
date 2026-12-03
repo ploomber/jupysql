@@ -96,6 +96,33 @@ def test_get_column(sample_db, name, first, second, schema):
     assert second in columns._repr_html_()
 
 
+def test_get_columns_with_catalog_and_schema(monkeypatch):
+    inspector = Mock()
+    inspector.dialect.name = "bigquery"
+    inspector.get_columns.return_value = [{"name": "order_id", "type": "INTEGER"}]
+    monkeypatch.setattr(inspect, "_get_inspector", lambda _: inspector)
+    monkeypatch.setattr(inspect, "is_table_exists", Mock())
+
+    columns = inspect.get_columns("example-project.reporting.orders")
+
+    inspector.get_columns.assert_called_once_with("orders", "example-project.reporting")
+    assert "order_id" in repr(columns)
+
+
+def test_get_columns_rejects_catalog_qualified_duckdb_table(ip_empty):
+    ip_empty.run_cell("%sql duckdb://")
+    ip_empty.run_cell("%sql CREATE SCHEMA aisle")
+    ip_empty.run_cell("%sql CREATE TABLE aisle.inventory (local_marker INTEGER)")
+    ip_empty.run_cell("%sql ATTACH ':memory:' AS warehouse")
+    ip_empty.run_cell("%sql CREATE SCHEMA warehouse.aisle")
+    ip_empty.run_cell(
+        "%sql CREATE TABLE warehouse.aisle.inventory (catalog_marker INTEGER)"
+    )
+
+    with pytest.raises(ValueError, match="too many values to unpack"):
+        inspect.get_columns("warehouse.aisle.inventory")
+
+
 @pytest.mark.parametrize(
     "table, offset, n_rows, expected_rows, expected_columns",
     [
