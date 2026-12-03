@@ -2,6 +2,8 @@
 
 ## 0.11.2dev
 
+* [Fix] Accept BigQuery project-qualified table names in `%sqlcmd columns` ([#1075](https://github.com/ploomber/jupysql/issues/1075))
+
 ## 0.11.1 (2025-03-25)
 
 * [Fix] No longer showing the Slack link in error messages
