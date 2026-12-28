@@ -145,10 +145,12 @@ def parse_sql_results_to_json(rows, columns) -> str:
     """
     Serializes sql rows to a JSON formatted ``str``
     """
-    dicts = [dict(zip(list(columns), row)) for row in rows]
-    rows_json = json.dumps(dicts, indent=4, sort_keys=True, default=str).replace(
-        "null", '"None"'
-    )
+    columns = list(columns)
+    dicts = [
+        {col: "None" if val is None else val for col, val in zip(columns, row)}
+        for row in rows
+    ]
+    rows_json = json.dumps(dicts, indent=4, sort_keys=True, default=str)
 
     return rows_json
 

@@ -2,6 +2,8 @@
 
 ## 0.11.2dev
 
+* [Fix] Avoid corrupting JSON strings containing `"null"` in `parse_sql_results_to_json` ([#1087](https://github.com/ploomber/jupysql/issues/1087))
+
 ## 0.11.1 (2025-03-25)
 
 * [Fix] No longer showing the Slack link in error messages
