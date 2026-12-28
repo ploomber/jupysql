@@ -128,6 +128,22 @@ date_format = "%Y-%m-%d %H:%M:%S"
                 },
             ],
         ),
+        (
+            [(None, "nullable", "not null"), ("annulled", "is_null", "ok")],
+            ["is_nullable", "status", "note"],
+            [
+                {
+                    "is_nullable": "None",
+                    "note": "not null",
+                    "status": "nullable",
+                },
+                {
+                    "is_nullable": "annulled",
+                    "note": "ok",
+                    "status": "is_null",
+                },
+            ],
+        ),
     ],
 )
 def test_parse_sql_results_to_json(ip, capsys, rows, columns, expected_json):
